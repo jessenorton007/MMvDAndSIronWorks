@@ -40,8 +40,9 @@ const adultSectionHeading =
   /^(?:1\. +About You|2\. +The Class|3\. +The Risks|4\. +Safety Rules|5\. +Assumption of Risk|6\. +Release|7\. +Medical Care|8\. +Photos \(Optional\)|9\. +General Terms|10\. +Signature)$/;
 
 function WaiverDocument({ text, formatSections }: { text: string; formatSections: boolean }) {
+  const lines: string[] = (text.match(/[^\n]*\n|[^\n]+$/g) ?? []);
   const chunks = formatSections
-    ? (text.match(/[^\n]*\n|[^\n]+$/g) ?? []).reduce<{ offset: number; heading: boolean; text: string }[]>(
+    ? lines.reduce<{ offset: number; heading: boolean; text: string }[]>(
         (parts, line, index) => {
           const isHeading = adultSectionHeading.test(line.replace(/\r?\n$/, ""));
           const previous = parts.at(-1);
