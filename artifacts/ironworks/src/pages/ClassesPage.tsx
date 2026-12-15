@@ -484,6 +484,10 @@ function ClassDetail({
                 </p>
               ) : (
                 <form onSubmit={submit} className="space-y-5">
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">1. Enter your details</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-white/70">Choose a session, then fill in your information, read the waiver, and sign below. No PDF download is needed.</p>
+                  </div>
                   {item.priceUnit === "couple" && <label className="block text-white/60 text-sm">Partner's registration reference (only if they already registered)<input className={field} value={partnerReference} maxLength={80} onChange={e => setPartnerReference(e.target.value)} placeholder="Leave blank if you are registering first" /><span className="block mt-2 text-xs">Use the same session as your partner. Entering their reference links your waiver and avoids a second payment.</span></label>}
                   <label className={label}>
                     Session
@@ -546,10 +550,10 @@ function ClassDetail({
                     />
                   </label>
                   {catalog.waiver.collectAdultDetails && <>
-                    <p className="text-white/55 text-sm">Participant information required by the adult waiver. Your selected session supplies the class date and time, and your age is calculated from your date of birth.</p>
+                    <p className="text-white/55 text-sm">Participant information required by the adult waiver. Your class date and age are filled from the session and date of birth you enter.</p>
                     <label className={label}>Date of birth<input className={field} type="date" name="dateOfBirth" required /></label>
                     <label className={label}>Street address<input className={field} name="address" autoComplete="street-address" maxLength={300} required /></label>
-                    <label className={label}>City, state, ZIP<input className={field} name="cityStateZip" maxLength={200} required /></label>
+                    <label className={label}>City, state, ZIP<input className={field} name="cityStateZip" placeholder="City, state, ZIP" maxLength={200} required /></label>
                     <label className={label}>Emergency contact name and phone<input className={field} name="emergencyContact" maxLength={300} required /></label>
                     {catalog.waiver.formKind === "adult-release-2026-11" ? <>
                       <label className={label}>Participant or observer<select className={field} name="role" required defaultValue="" onChange={e => { setSigningRole(e.target.value); if (e.target.value === "observer") setPartnerReference(""); }}><option value="" disabled>Choose one</option><option value="participant">Participant — I will work at the forge and anvil.</option><option value="observer">Observer — I will watch only, without handling tools or hot metal.</option></select><span className="block text-xs mt-2">Observation must be arranged with D&S. Observers receive no payment link and do not earn prerequisite class credit.</span></label>
@@ -565,7 +569,7 @@ function ClassDetail({
                   </div>
                   <div className="border-t border-white/10 pt-6">
                     <h3 className="font-display text-xl uppercase tracking-wider text-white mb-2">
-                      Participant Waiver
+                      2. Read the participant waiver
                     </h3>
                     <p className="text-xs text-white/35 font-sans mb-3">
                       Version {catalog.waiver.version}
@@ -575,6 +579,7 @@ function ClassDetail({
                       formatSections={catalog.waiver.formKind === "adult-release-2026-11"}
                     />
                   </div>
+                  <h3 className="border-t border-white/10 pt-5 text-lg font-semibold text-white">3. Sign and send</h3>
                   <label className={label}>
                     Electronic signature
                     <input
