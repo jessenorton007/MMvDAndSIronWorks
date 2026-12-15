@@ -35,6 +35,40 @@ const field =
   "block w-full rounded-lg px-3 py-2.5 mt-2 bg-white/[0.04] border border-white/10 text-white text-sm font-sans placeholder:text-white/25 focus:outline-none focus:border-orange-400/50 focus:ring-1 focus:ring-orange-400/30";
 const label = "block text-sm text-white/60 font-sans";
 
+// Presentation only: the catalog remains the sole source of the legal text.
+const adultSectionHeading =
+  /^(?:1\. +About You|2\. +The Class|3\. +The Risks|4\. +Safety Rules|5\. +Assumption of Risk|6\. +Release|7\. +Medical Care|8\. +Photos \(Optional\)|9\. +General Terms|10\. +Signature)$/;
+
+function WaiverDocument({ text, formatSections }: { text: string; formatSections: boolean }) {
+  const chunks = formatSections
+    ? (text.match(/[^\n]*\n|[^\n]+$/g) ?? []).reduce<{ offset: number; heading: boolean; text: string }[]>(
+        (parts, line, index) => {
+          const isHeading = adultSectionHeading.test(line.replace(/\r?\n$/, ""));
+          const previous = parts.at(-1);
+          if (!isHeading && previous && !previous.heading) {
+            previous.text += line;
+          } else {
+            parts.push({ offset: index, heading: isHeading, text: line });
+          }
+          return parts;
+        },
+        [],
+      )
+    : [{ offset: 0, heading: false, text }];
+
+  return (
+    <div className="rounded-xl border border-orange-400/20 bg-black/25 px-4 py-5 text-[15px] leading-7 text-white/85 sm:px-8 sm:py-7">
+      {chunks.map(chunk => chunk.heading ? (
+        <h4 key={chunk.offset} className="mt-5 border-t border-orange-400/20 pt-4 text-base font-semibold text-orange-200">
+          {chunk.text}
+        </h4>
+      ) : (
+        <p key={chunk.offset} className="whitespace-pre-wrap [overflow-wrap:anywhere]">{chunk.text}</p>
+      ))}
+    </div>
+  );
+}
+
 export function ClassesPage() {
   const [, params] = useRoute("/classes/:slug");
   const [catalog, setCatalog] = useState<PublicCatalog>();
@@ -536,12 +570,10 @@ function ClassDetail({
                     <p className="text-xs text-white/35 font-sans mb-3">
                       Version {catalog.waiver.version}
                     </p>
-                    <div
-                      tabIndex={0}
-                      className="whitespace-pre-wrap break-words rounded-lg bg-black/20 border border-white/10 p-4 text-white/55 text-sm font-sans leading-relaxed"
-                    >
-                      {catalog.waiver.text}
-                    </div>
+                    <WaiverDocument
+                      text={catalog.waiver.text}
+                      formatSections={catalog.waiver.formKind === "adult-release-2026-11"}
+                    />
                   </div>
                   <label className={label}>
                     Electronic signature
